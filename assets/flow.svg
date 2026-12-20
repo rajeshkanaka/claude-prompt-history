@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" width="1280" height="470" role="img" aria-labelledby="t d">
 <title id="t">How a prompt is saved and found</title>
 <desc id="d">You send a prompt in Claude Code. A background hook masks secrets and saves the prompt twice: in user_prompt.md inside that project folder, and in one shared log under ~/.claude/prompts. The shared log is read by the page, by the ccp terminal finder, and by Claude itself.</desc>
 <style>
@@ -7,40 +7,40 @@ svg{--ink:#17212B;--muted:#586676;--wire:#C3CCD8;--fill:#F4F6F9;--edge:#D3DAE1;-
 .box{fill:var(--fill);stroke:var(--edge);stroke-width:1.5}
 .box.strong{fill:var(--soft);stroke:var(--accent);stroke-width:2}
 .t{fill:var(--ink)}.s{fill:var(--muted)}
-.wire{fill:none;stroke:var(--wire);stroke-width:2}
+.wire{fill:none;stroke:var(--wire);stroke-width:2.5}
 .tip{fill:none;stroke:var(--wire);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pulse{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:9 91;stroke-dashoffset:100;animation:run 3.6s linear infinite}
+.pulse{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:9 91;stroke-dashoffset:100;animation:run 3.6s linear infinite}
 @keyframes run{0%{stroke-dashoffset:100;opacity:0}8%{opacity:1}55%{opacity:1}62%,100%{stroke-dashoffset:0;opacity:0}}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
 </style>
-<path class="wire" d="M248 200C276 200 276 200 297 200"/><path class="pulse" pathLength="100" style="animation-delay:0s" d="M248 200C276 200 276 200 297 200"/><path class="tip" d="M295 195L303 200L295 205"/>
-<path class="wire" d="M608 200C633 200 633 104 651 104"/><path class="pulse" pathLength="100" style="animation-delay:0.7s" d="M608 200C633 200 633 104 651 104"/><path class="tip" d="M649 99L657 104L649 109"/>
-<path class="wire" d="M608 200C633 200 633 296 651 296"/><path class="pulse" pathLength="100" style="animation-delay:0.7s" d="M608 200C633 200 633 296 651 296"/><path class="tip" d="M649 291L657 296L649 301"/>
-<path class="wire" d="M946 296C976 296 976 76 999 76"/><path class="pulse" pathLength="100" style="animation-delay:1.4s" d="M946 296C976 296 976 76 999 76"/><path class="tip" d="M997 71L1005 76L997 81"/>
-<path class="wire" d="M946 296C976 296 976 200 999 200"/><path class="pulse" pathLength="100" style="animation-delay:1.4s" d="M946 296C976 296 976 200 999 200"/><path class="tip" d="M997 195L1005 200L997 205"/>
-<path class="wire" d="M946 296C976 296 976 324 999 324"/><path class="pulse" pathLength="100" style="animation-delay:1.4s" d="M946 296C976 296 976 324 999 324"/><path class="tip" d="M997 319L1005 324L997 329"/>
-<rect class="box" x="36" y="154" width="212" height="92" rx="14"/>
-<text class="t" x="142" y="192.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="17.5" font-weight="700">You send a prompt</text>
-<text class="s" x="142" y="215.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5">in Claude Code, as always</text>
-<rect class="box strong" x="304" y="144" width="304" height="112" rx="14"/>
-<text class="t" x="456" y="183" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="17.5" font-weight="700">The hook saves it</text>
-<text class="s" x="456" y="206" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5">in the background, so Claude never waits</text>
-<text class="s" x="456" y="225" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5">keys and passwords are masked first</text>
-<rect class="box" x="658" y="60" width="288" height="88" rx="14"/>
-<rect x="729.3" y="78.5" width="145.39999999999998" height="25" rx="5" fill="#FFE27A"/>
-<text x="802" y="96.5" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#17212B" textLength="127.4">user_prompt.md</text>
-<text class="s" x="802" y="119.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5">a readable log in that project folder</text>
-<rect class="box" x="658" y="252" width="288" height="88" rx="14"/>
-<rect x="715.65" y="270.5" width="172.7" height="25" rx="5" fill="#FFE27A"/>
-<text x="802" y="288.5" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#17212B" textLength="154.7">~/.claude/prompts</text>
-<text class="s" x="802" y="311.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5">one log for every folder</text>
-<rect class="box" x="1006" y="36" width="244" height="80" rx="14"/>
-<text class="t" x="1128" y="68.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="17.5" font-weight="700">The page</text>
-<text class="s" x="1128" y="91.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5">search, copy, reopen with a click</text>
-<rect class="box" x="1006" y="160" width="244" height="80" rx="14"/>
-<text class="t" x="1128" y="192.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="17.5" font-weight="700">ccp</text>
-<text class="s" x="1128" y="215.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5">the same, in your terminal</text>
-<rect class="box" x="1006" y="284" width="244" height="80" rx="14"/>
-<text class="t" x="1128" y="316.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="17.5" font-weight="700">Ask Claude</text>
-<text class="s" x="1128" y="339.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5">“find my prompt about…”</text>
+<path class="wire" d="M254 235C284 235 284 235 307 235"/><path class="pulse" pathLength="100" style="animation-delay:0s" d="M254 235C284 235 284 235 307 235"/><path class="tip" d="M305 230L313 235L305 240"/>
+<path class="wire" d="M566 235C598 235 598 118 623 118"/><path class="pulse" pathLength="100" style="animation-delay:0.7s" d="M566 235C598 235 598 118 623 118"/><path class="tip" d="M621 113L629 118L621 123"/>
+<path class="wire" d="M566 235C598 235 598 352 623 352"/><path class="pulse" pathLength="100" style="animation-delay:0.7s" d="M566 235C598 235 598 352 623 352"/><path class="tip" d="M621 347L629 352L621 357"/>
+<path class="wire" d="M898 352C937 352 937 78 969 78"/><path class="pulse" pathLength="100" style="animation-delay:1.4s" d="M898 352C937 352 937 78 969 78"/><path class="tip" d="M967 73L975 78L967 83"/>
+<path class="wire" d="M898 352C937 352 937 235 969 235"/><path class="pulse" pathLength="100" style="animation-delay:1.4s" d="M898 352C937 352 937 235 969 235"/><path class="tip" d="M967 230L975 235L967 240"/>
+<path class="wire" d="M898 352C937 352 937 392 969 392"/><path class="pulse" pathLength="100" style="animation-delay:1.4s" d="M898 352C937 352 937 392 969 392"/><path class="tip" d="M967 387L975 392L967 397"/>
+<rect class="box" x="18" y="183" width="236" height="104" rx="14"/>
+<text class="t" x="136" y="225.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="23" font-weight="700">You send a prompt</text>
+<text class="s" x="136" y="255.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18">in Claude Code</text>
+<rect class="box strong" x="314" y="167" width="252" height="136" rx="14"/>
+<text class="t" x="440" y="213" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="23" font-weight="700">The hook saves it</text>
+<text class="s" x="440" y="243" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18">in the background,</text>
+<text class="s" x="440" y="268" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18">secrets masked first</text>
+<rect class="box" x="630" y="66" width="268" height="104" rx="14"/>
+<rect x="673.8" y="85.5" width="180.4" height="32" rx="6" fill="#FFE27A"/>
+<text x="764" y="108.5" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#17212B" textLength="162.4">user_prompt.md</text>
+<text class="s" x="764" y="138.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18">in that project folder</text>
+<rect class="box" x="630" y="300" width="268" height="104" rx="14"/>
+<rect x="656.4" y="319.5" width="215.2" height="32" rx="6" fill="#FFE27A"/>
+<text x="764" y="342.5" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#17212B" textLength="197.2">~/.claude/prompts</text>
+<text class="s" x="764" y="372.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18">one log for all folders</text>
+<rect class="box" x="976" y="28" width="284" height="100" rx="14"/>
+<text class="t" x="1118" y="68.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="23" font-weight="700">The page</text>
+<text class="s" x="1118" y="98.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18">search, copy, reopen</text>
+<rect class="box" x="976" y="185" width="284" height="100" rx="14"/>
+<text class="t" x="1118" y="225.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="23" font-weight="700">ccp</text>
+<text class="s" x="1118" y="255.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18">the same, in a terminal</text>
+<rect class="box" x="976" y="342" width="284" height="100" rx="14"/>
+<text class="t" x="1118" y="382.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="23" font-weight="700">Ask Claude</text>
+<text class="s" x="1118" y="412.5" text-anchor="middle" font-family="'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18">“find my prompt about…”</text>
 </svg>

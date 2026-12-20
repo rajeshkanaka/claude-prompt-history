@@ -1,8 +1,8 @@
-<div align="center">
-
+<h1 align="center">
 <img src="assets/hero.svg" width="100%" alt="claude-prompt-history: shell history for your Claude Code prompts. The words 'rate limit' are typed into a search box and four past prompts appear with the matching words marked in yellow.">
+</h1>
 
-<br><br>
+<div align="center">
 
 <a href="https://github.com/rajeshkanaka/claude-prompt-history/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/rajeshkanaka/claude-prompt-history/checks.yml?branch=main&label=checks&style=flat-square&labelColor=17212B" alt="Checks"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2B3FA8?style=flat-square&labelColor=17212B" alt="MIT license"></a>
