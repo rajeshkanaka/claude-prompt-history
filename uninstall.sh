@@ -25,10 +25,10 @@ mkdir -p "$TRASH" 2>/dev/null || { TRASH="$HOME/claude-prompt-history-removed-$(
 [ "${1:-}" = "--no-launchd" ] || launchctl bootout "gui/$UID/$LABEL" 2>/dev/null || true
 
 # Take the hook entry out of Claude Code's settings (backup first).
-if [ -f "$SETTINGS" ] && jq -e --arg c "$HOOK" '[.hooks.UserPromptSubmit[]?.hooks[]?.command | select(contains($c))] | length > 0' "$SETTINGS" >/dev/null; then
+if [ -f "$SETTINGS" ] && jq -e --arg c "$HOOK" '[.hooks.UserPromptSubmit[]?.hooks[]? | (.command // "") | select(contains($c))] | length > 0' "$SETTINGS" >/dev/null; then
   cp -p "$SETTINGS" "$SETTINGS.before-prompt-history-removal"
   NEW=$(jq --arg c "$HOOK" '
-    .hooks.UserPromptSubmit |= (map(.hooks |= map(select(.command | contains($c) | not))) | map(select(.hooks | length > 0)))
+    .hooks.UserPromptSubmit |= (map(.hooks |= map(select((.command // "") | contains($c) | not))) | map(select(.hooks | length > 0)))
     | if .hooks.UserPromptSubmit == [] then del(.hooks.UserPromptSubmit) else . end' "$SETTINGS")
   printf '%s\n' "$NEW" > "$SETTINGS"
   echo "Hook: removed from $SETTINGS"

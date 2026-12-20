@@ -13,19 +13,23 @@ export HOME="$HERE/.test-home/$(date +%Y%m%d-%H%M%S)-$$/my home"
 PORT=47890
 PROJECT="$HOME/work/shop"
 SECRET="abc123secretXYZ9"
-mkdir -p "$PROJECT"
+mkdir -p "$PROJECT" "$HOME/.claude"
+# Settings a real user might already have: another setting, and a hook that is not a command.
+echo '{"model": "opus", "hooks": {"UserPromptSubmit": [{"hooks": [{"type": "prompt", "prompt": "be kind"}]}]}}' > "$HOME/.claude/settings.json"
 
 pass() { echo "ok    $1"; }
 fail() { echo "FAIL  $1"; exit 1; }
 check() { local name=$1; shift; if "$@" >/dev/null 2>&1; then pass "$name"; else fail "$name"; fi; }
 mode() { stat -f '%Lp' "$1"; }
-hooks() { jq '[.hooks.UserPromptSubmit[]?.hooks[]?.command | select(contains("/log-prompt.sh"))] | length' "$HOME/.claude/settings.json"; }
+hooks() { jq '[.hooks.UserPromptSubmit[]?.hooks[]? | (.command // "") | select(contains("/log-prompt.sh"))] | length' "$HOME/.claude/settings.json"; }
+kept() { jq -e '.model == "opus" and ([.hooks.UserPromptSubmit[].hooks[] | select(.type == "prompt")] | length == 1)' "$HOME/.claude/settings.json" >/dev/null; }
 
 # ---- install, twice
 "$HERE/install.sh" --no-launchd >/dev/null
 "$HERE/install.sh" --no-launchd >/dev/null
 [ "$(hooks)" = 1 ] && pass "hook registered once, even after a second install" || fail "hook entries: $(hooks)"
-jq -e '[.hooks.UserPromptSubmit[].hooks[].command] | any(startswith("\""))' "$HOME/.claude/settings.json" >/dev/null &&
+kept && pass "your other settings and hooks are kept" || fail "install changed other settings"
+jq -e '[.hooks.UserPromptSubmit[].hooks[] | .command // ""] | any(startswith("\""))' "$HOME/.claude/settings.json" >/dev/null &&
   pass "hook command is quoted, because this home folder has a space" || fail "hook command not quoted"
 plutil -lint "$HOME/Library/LaunchAgents/com.claude-prompt-history.page.plist" >/dev/null && pass "launch agent file is valid" || fail "launch agent file"
 [ "$(mode "$HOME/.claude/prompts")" = 700 ] && [ "$(mode "$HOME/.claude/prompts-page/.token")" = 600 ] &&
@@ -63,6 +67,7 @@ kill $SERVER 2>/dev/null; wait $SERVER 2>/dev/null || true; trap - EXIT
 # ---- uninstall keeps the logs
 "$HERE/uninstall.sh" --no-launchd >/dev/null
 [ "$(hooks)" = 0 ] && pass "uninstall removed the hook entry" || fail "hook still registered"
+kept && pass "uninstall kept your other settings and hooks" || fail "uninstall changed other settings"
 [ ! -e "$HOME/.claude/prompts-page" ] && [ ! -e "$HOME/bin/ccp" ] && pass "uninstall moved the program files to the Trash" || fail "files left behind"
 check "uninstall kept the prompt logs" grep -q "rate limit" "$HOME/.claude/prompts/"*.jsonl "$PROJECT/user_prompt.md"
 

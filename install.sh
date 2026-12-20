@@ -18,7 +18,12 @@ SETTINGS="$CLAUDE/settings.json"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 SHORTCUT="$HOME/Desktop/My Prompts.webloc"
 START=1
-[ "${1:-}" = "--no-launchd" ] && START=0
+case "${1:-}" in
+  "") ;;
+  --no-launchd) START=0 ;;
+  -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "install.sh: unknown option $1 (try --help)" >&2; exit 2 ;;
+esac
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
@@ -64,7 +69,7 @@ jq -e 'type == "object"' "$SETTINGS" >/dev/null 2>&1 || die "$SETTINGS is not va
 # Claude Code runs the command through a shell, so a home folder with a space needs quotes.
 HOOK_CMD=$HOOK
 case "$HOOK" in *[[:space:]]*) HOOK_CMD="\"$HOOK\"" ;; esac
-if jq -e --arg c "$HOOK" '[.hooks.UserPromptSubmit[]?.hooks[]?.command | select(contains($c))] | length > 0' "$SETTINGS" >/dev/null; then
+if jq -e --arg c "$HOOK" '[.hooks.UserPromptSubmit[]?.hooks[]? | (.command // "") | select(contains($c))] | length > 0' "$SETTINGS" >/dev/null; then
   say "Hook: already registered."
 else
   cp -p "$SETTINGS" "$SETTINGS.before-prompt-history"
@@ -113,4 +118,5 @@ say "  Page:      open \"My Prompts\" on your Desktop"
 say "  Terminal:  ~/bin/ccp --help"
 say ""
 say "One tip: keep the per-folder logs out of your commits:"
-say "  echo user_prompt.md >> \"\$(git config --global core.excludesfile || echo ~/.gitignore_global)\""
+say "  f=\$(git config --global --path core.excludesfile || echo ~/.config/git/ignore)"
+say "  mkdir -p \"\$(dirname \"\$f\")\" && echo user_prompt.md >> \"\$f\""

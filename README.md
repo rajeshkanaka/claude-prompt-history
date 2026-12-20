@@ -120,7 +120,8 @@ If port 47800 is taken, choose another: `PROMPTS_PAGE_PORT=47900 ./install.sh`.
 One tip. The per-folder log is called `user_prompt.md`. Keep it out of your commits:
 
 ```bash
-echo user_prompt.md >> "$(git config --global core.excludesfile || echo ~/.gitignore_global)"
+f=$(git config --global --path core.excludesfile || echo ~/.config/git/ignore)
+mkdir -p "$(dirname "$f")" && echo user_prompt.md >> "$f"
 ```
 
 The logger already refuses to write to a `user_prompt.md` that git tracks.
