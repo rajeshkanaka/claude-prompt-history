@@ -1,0 +1,27 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell scripts parse
+        run: for f in install.sh uninstall.sh hook/log-prompt.sh bin/ccp skill/search.sh; do bash -n "$f"; done
+
+      - name: Search and folder rules
+        run: node page/logic.test.js
+
+      - name: Page helper (access key, actions, bad input)
+        run: /usr/bin/python3 page/server.test.py
+
+      - name: Install into an empty home, log a prompt, find it, uninstall
+        run: ./test-install.sh

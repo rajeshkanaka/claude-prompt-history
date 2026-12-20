@@ -1,0 +1,142 @@
+#!/bin/bash
+# ccp — find past Claude Code prompts.
+#
+# Reads the prompt log (~/.claude/prompts) through the prompt-search skill's
+# search.sh and shows it in fzf.
+# The log itself is written by ~/.claude/hooks/log-prompt.sh.
+
+SEARCH="$HOME/.claude/skills/prompt-search/search.sh"
+LOG_DIR="$HOME/.claude/prompts"
+
+usage() {
+  cat <<'EOF'
+ccp — find past Claude Code prompts
+
+  ccp                    prompts from this folder and every folder under it
+  ccp notes unit 3       ...containing all these words, in any order
+  ccp "unit 3 notes"     ...containing this exact phrase
+  ccp -d ~/some/folder   start from another folder
+  ccp -a                 all folders
+  ccp -s 45d             only the last 45 days   (also: -s 2026-11-01, -u <date>)
+  ccp -l                 plain list, no picker   (automatic when piped)
+
+In the picker:  type words to narrow (searches the whole prompt) · Enter = copy
+the prompt · Ctrl-R = reopen that Claude session · Ctrl-O = open that folder's
+user_prompt.md · Esc = quit
+EOF
+}
+
+# The logger is silent by design, so this is where a broken logger gets noticed.
+health() {
+  grep -q 'log-prompt\.sh' "$HOME/.claude/settings.json" 2>/dev/null ||
+    echo "WARNING: the prompt logger is not registered in ~/.claude/settings.json, so new prompts are NOT being logged."
+  [ -s "$LOG_DIR/.hook-errors" ] &&
+    echo "WARNING: the prompt logger reported errors. Last: $(tail -n 1 "$LOG_DIR/.hook-errors")
+         Once fixed, clear this warning with: rm $LOG_DIR/.hook-errors"
+}
+
+# One record (line N of the data file) as readable text. Used by the preview pane.
+show() {
+  sed -n "${2}p" "$1" | jq -r '
+    "Date:    \(.ts | fromdateiso8601 | strflocaltime("%a %d %b %Y, %H:%M"))",
+    "Folder:  \(.cwd // .project // "?")",
+    "Session: \(.session_id // "?")\(if (.branch // "") != "" then "   Branch: " + .branch else "" end)",
+    "", .prompt'
+}
+field() { sed -n "${2}p" "$1" | jq -r "$3"; }
+
+if [ "${1:-}" = "--_show" ]; then
+  if command -v bat >/dev/null 2>&1; then
+    show "$2" "$3" | bat --language=md --style=plain --color=always --paging=never
+  else
+    show "$2" "$3"
+  fi
+  exit 0
+fi
+
+ALL=0 LIST=0 JSON=0 DIR="" PASS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    -a|--all)  ALL=1; shift ;;
+    -l|--list) LIST=1; shift ;;
+    --_json)   JSON=1; shift ;;   # full records, one per line; read by the prompts page
+    -d|--dir)  DIR="${2:?-d needs a folder}"; shift 2 ;;
+    -c|--count|-j|--json|-t|--type)
+      echo "ccp: $1 is a search.sh option; ccp always lists prompts. Use: $SEARCH $1 ..." >&2; exit 2 ;;
+    *)         PASS+=("$1"); shift ;;
+  esac
+done
+[ "$ALL" -eq 1 ] || PASS=(-d "${DIR:-$PWD}" ${PASS[@]+"${PASS[@]}"})
+
+WARN=$(health)
+[ -z "$WARN" ] || printf '%s\n' "$WARN" >&2
+
+DATA=$(mktemp "${TMPDIR:-/tmp}/ccp.XXXXXX") || exit 1
+trap 'rm -f "$DATA"' EXIT
+# Keep what a person typed: no bash records, no machine-made turns (agent reports,
+# Codex app automations), and one row per folder + prompt (the newest), since the
+# same prompt is often sent several times.
+set -o pipefail
+"$SEARCH" --json -n 0 ${PASS[@]+"${PASS[@]}"} | jq -cs '
+  def machine: startswith("<task-notification>") or startswith("This is an app-generated request")
+            or startswith("## Memory Writing Agent") or startswith("# Overview\n\nGenerate 0 to 3");
+  reduce (.[] | select(.prompt) | select(.prompt | machine | not)) as $r ({seen: {}, out: []};
+    (($r.cwd // "") + "\u0000" + $r.prompt) as $k
+    | if .seen[$k] then . else .seen[$k] = true | .out += [$r] end)
+  | .out[]' > "$DATA" || exit 2          # search.sh already printed why (bad option or date)
+set +o pipefail
+[ "$JSON" -eq 1 ] && { cat "$DATA"; exit 0; }
+
+if [ ! -s "$DATA" ]; then
+  if [ "$ALL" -eq 1 ]; then echo "No matching prompts." >&2
+  else echo "No matching prompts under ${DIR:-$PWD}. Try the parent folder (ccp -d ..) or all folders (ccp -a)." >&2; fi
+  exit 1
+fi
+
+# N <TAB> local date <TAB> folder <TAB> prompt on one line (newest first).
+# $1 = how much of each prompt to keep (0 = all of it).
+# Why split/join and not gsub: jq's regex gsub made this 3 s slower over 2,800 prompts.
+rows() {
+  jq -r --arg home "$HOME" --argjson width "$1" '
+    def flat: split("\n") | join(" ") | split("\t") | join(" ") | split("\r") | join("");
+    "\(.ts | fromdateiso8601 | strflocaltime("%Y-%m-%d %H:%M"))\t\(
+      .cwd // .project // "?" | if startswith($home) then "~" + .[($home | length):] else . end)\t\(
+      .prompt | if $width > 0 then .[0:$width] else . end | flat)"' "$DATA" |
+    awk '{ print NR "\t" $0 }'   # row number = line of $DATA (jq's own line counter miscounts ~4 KB lines)
+}
+
+if [ "$LIST" -eq 1 ] || [ ! -t 1 ]; then
+  rows 160 | cut -f2-
+  exit 0
+fi
+
+# --exact -i: each word you type must appear as written (any case), in any order.
+OUT=$(rows 0 | fzf --delimiter='\t' --with-nth=2.. --no-sort --exact -i --layout=reverse \
+        --preview "'$0' --_show '$DATA' {1}" --preview-window='right,55%,wrap' \
+        --expect=ctrl-r,ctrl-o \
+        --header='Enter: copy · Ctrl-R: reopen session · Ctrl-O: open folder log · Esc: quit') || exit 0
+KEY=$(sed -n 1p <<<"$OUT")
+N=$(sed -n 2p <<<"$OUT" | cut -f1)
+[ -n "$N" ] || exit 0
+CWD=$(field "$DATA" "$N" '.cwd // ""')
+SID=$(field "$DATA" "$N" '.session_id // ""')
+
+case "$KEY" in
+  ctrl-o)
+    if [ -f "$CWD/user_prompt.md" ]; then open "$CWD/user_prompt.md"
+    elif [ -d "$CWD" ]; then open "$CWD"
+    else echo "Folder no longer exists: $CWD" >&2; fi ;;
+  ctrl-r)
+    if [ -d "$CWD" ] && ls "$HOME"/.claude/projects/*/"$SID".jsonl >/dev/null 2>&1; then
+      rm -f "$DATA"
+      cd "$CWD" && exec claude --resume "$SID"
+    fi
+    echo "That session is no longer on disk (Claude Code keeps sessions about 30 days), so it cannot be reopened." >&2
+    show "$DATA" "$N" ;;
+  *)
+    field "$DATA" "$N" .prompt | pbcopy
+    show "$DATA" "$N"
+    printf '\n[copied to clipboard]\n' ;;
+esac
+[ -z "$WARN" ] || printf '\n%s\n' "$WARN" >&2

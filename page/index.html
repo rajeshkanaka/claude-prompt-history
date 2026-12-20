@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My prompts</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="top">
+  <h1>My prompts</h1>
+  <p id="health" class="health" role="status"></p>
+</header>
+
+<form id="filters" class="filters" autocomplete="off">
+  <label class="field search">
+    <span>Search</span>
+    <input id="q" type="search" placeholder='Words in any order, or "an exact phrase"' autofocus>
+  </label>
+  <label class="field">
+    <span>Folder</span>
+    <select id="folder"></select>
+  </label>
+  <label class="check">
+    <input id="deep" type="checkbox" checked>
+    <span>Include folders inside it</span>
+  </label>
+  <label class="field">
+    <span>When</span>
+    <select id="when">
+      <option value="">Any time</option>
+      <option value="today">Today</option>
+      <option value="yesterday">Yesterday</option>
+      <option value="7">Last 7 days</option>
+      <option value="30">Last 30 days</option>
+      <option value="45">Last 45 days</option>
+      <option value="90">Last 3 months</option>
+      <option value="365">Last 12 months</option>
+    </select>
+  </label>
+  <label class="field">
+    <span>Show</span>
+    <select id="kind">
+      <option value="">Prompts and slash commands</option>
+      <option value="prompts">Prompts only</option>
+      <option value="commands">Slash commands only</option>
+    </select>
+  </label>
+  <button type="button" id="reset" class="quiet">Clear filters</button>
+</form>
+
+<p id="count" class="count" role="status"></p>
+
+<main class="panes">
+  <section id="list" class="list" aria-label="Matching prompts"></section>
+  <article id="detail" class="detail"></article>
+</main>
+
+<details class="about">
+  <summary>How this page works</summary>
+  <ul>
+    <li>Every prompt you type in Claude Code is saved by itself. Passwords and keys are masked before saving.</li>
+    <li>Each folder also keeps its own readable copy, a file named user_prompt.md.</li>
+    <li>Picking a folder shows that folder and every folder inside it. Untick "Include folders inside it" to see only what you typed in that one folder.</li>
+    <li>Search looks at the words of the prompt, not at folder names. Use the Folder list for folders.</li>
+    <li>Reopen works for about 30 days. After that Claude Code deletes the session, but the prompt stays here.</li>
+    <li>This page lives only on this Mac, at http://127.0.0.1:47800. Nothing is sent anywhere, and what you search is not kept in your browser history.</li>
+    <li>Your prompts are shown only to a browser that was opened once from the "My Prompts" shortcut on your Desktop. Any other program needs that key to read them through this page.</li>
+    <li>Keys: arrow up and down move through the list.</li>
+  </ul>
+</details>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="/logic.js"></script>
+<script src="/helper.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

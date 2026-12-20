@@ -1,0 +1,12 @@
+# Never commit the page key, runtime files or anyone's prompt log.
+.token
+run/
+server.log
+*.jsonl
+user_prompt.md
+__pycache__/
+.DS_Store
+.test-home/
+
+# Some global gitignores hide index.html. The page needs it.
+!page/index.html
