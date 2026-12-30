@@ -42,7 +42,7 @@ past prompt by word, folder or date, copy it with one click, or reopen the sessi
 <br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/page-dark.png">
-  <img src="assets/page-light.png" width="92%" alt="The My prompts page: a search for 'rate limit' lists four past prompts from two folders, with the matching words marked. The selected prompt is shown in full with buttons to copy it, reopen its session, open the folder log, or show the folder in Finder.">
+  <img src="assets/page-light.png" width="92%" alt="The My prompts page: a sky of coloured points shows every saved prompt by date and time, with totals above it. Below are the list of prompts and the selected one in full, with buttons to copy it, reopen its session, open the folder log, or show the folder in Finder.">
 </picture>
 <br>
 <sub>The page, running on made-up prompts. It follows your light or dark setting.</sub>
@@ -130,10 +130,14 @@ The logger already refuses to write to a `user_prompt.md` that git tracks.
 
 Open **My Prompts** from your Desktop. Everything is one click.
 
+At the top is your **prompt sky**: every prompt is a point of light, placed by date (left to right)
+and time of day (top to bottom), in the colour of its folder. Lines join the prompts of one session.
+Point at a light to preview it, click it to read it. Your search and filters light up the matches.
+
 | You want to | Do this |
 |---|---|
 | Find a prompt by its words | Type them in **Search**. Every word must appear, in any order. Put a phrase in `"quotes"` to match it exactly. |
-| Look in one project | Pick it in **Folder**. Untick **Include folders inside it** to see only that exact folder. |
+| Look in one project | Pick it in **Folder**, or click its coloured name above the sky. Untick **Include folders inside it** to see only that exact folder. |
 | Look at a period | Pick **Today**, **Yesterday**, the last 7, 30, 45 days, 3 months or 12 months in **When**. |
 | See only slash commands, or only prompts | Use **Show**. |
 | Use a prompt again | **Copy prompt** puts the full text on your clipboard. |

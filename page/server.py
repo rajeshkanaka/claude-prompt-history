@@ -54,6 +54,7 @@ STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/style.css": ("style.css", "text/css; charset=utf-8"),
           "/logic.js": ("logic.js", "text/javascript; charset=utf-8"),
           "/helper.js": ("helper.js", "text/javascript; charset=utf-8"),
+          "/art.js": ("art.js", "text/javascript; charset=utf-8"),
           "/app.js": ("app.js", "text/javascript; charset=utf-8")}
 HOSTS = {"127.0.0.1:%d" % PORT, "localhost:%d" % PORT}
 ORIGINS = {"http://" + h for h in HOSTS}

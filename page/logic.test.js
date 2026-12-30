@@ -87,4 +87,26 @@ assert.strictEqual(L.pieces('İİİ notes (a+b)', ['notes', '(a+b)']).filter((x)
 const cased = [rec(local(2026, 12, 2, 9, 0), HOME + '/Part3', 'a'), rec(local(2026, 12, 1, 9, 0), HOME + '/part3', 'b'), rec(local(2026, 12, 1, 8, 0), HOME + '/part3/sub', 'c')];
 assert.deepStrictEqual(L.folderOptions(cased, HOME).map((o) => [o.name, o.count]), [['Home folder', 3], ['Part3', 3], ['sub', 1]], 'one entry per folder, whatever the letter case');
 
+// the numbers at the top: a day without a prompt yet does not end the streak, a missed day does
+const days = (...list) => list.map((d) => rec(local(2026, 12, d, 9, 0), HOME + '/x', 'two words'));
+assert.deepStrictEqual(L.totals(days(20, 19, 18, 16), NOW), { prompts: 4, words: 8, folders: 1, streak: 3 });
+assert.strictEqual(L.totals(days(19, 18), NOW).streak, 2);
+assert.strictEqual(L.totals(days(18), NOW).streak, 0);
+assert.strictEqual(L.totals([], NOW).streak, 0);
+
+// colours: the busiest folders differ, letter case is one folder, the rest stay within the palette
+const tinted = L.folderColours(cased.concat(days(1, 2, 3)), 2);
+assert.deepStrictEqual([tinted.get((HOME + '/x').toLowerCase()), tinted.get((HOME + '/part3').toLowerCase())], [0, 1]);
+assert.ok(tinted.get((HOME + '/part3/sub').toLowerCase()) < 2);
+const later = L.folderColours(cased.concat(cased, cased, days(1)), 2, tinted);
+assert.deepStrictEqual(Array.from(later), Array.from(tinted), 'a folder keeps its colour when another gets busier');
+
+// the sky: newer is further right, later in the day is lower, and every point is inside it
+const sky = L.sky(data, 1000, 200, 10, NOW);
+assert.ok(sky.points[0].x > sky.points[3].x, 'newer prompts are to the right');
+assert.ok(sky.points[4].y > sky.points[1].y, '23:59 is below 00:22');
+assert.ok(sky.points.every((p) => p.x >= 10 && p.x <= 990 && p.y >= 10 && p.y <= 190));
+assert.ok(L.sky(days(20), 1000, 200, 10, NOW).points[0].x > 900, 'a one-day log sits at the right edge of two weeks');
+assert.deepStrictEqual(L.sky([], 1000, 200, 10, NOW).points, []);
+
 console.log('logic.js: all checks passed');
