@@ -59,7 +59,7 @@ fi
 install -m 755 "$HERE/bin/ccp" "$HOME/bin/ccp"
 install -m 755 "$HERE/skill/search.sh" "$CLAUDE/skills/prompt-search/search.sh"
 install -m 644 "$HERE/skill/SKILL.md" "$CLAUDE/skills/prompt-search/SKILL.md"
-for f in server.py index.html style.css logic.js helper.js app.js; do
+for f in server.py index.html style.css logic.js helper.js art.js app.js; do
   install -m 644 "$HERE/page/$f" "$PAGE/$f"
 done
 

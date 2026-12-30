@@ -40,7 +40,78 @@
   function prepare(rec) {
     rec.time = Date.parse(rec.ts) || 0;
     rec.hay = rec.prompt.toLowerCase().replace(/\s+/g, ' ');  // a phrase may span a line break
+    rec.words = rec.hay.trim() ? rec.hay.trim().split(' ').length : 0;
     return rec;
+  }
+
+  function dayStart(time, back) {
+    const d = new Date(time);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (back || 0)).getTime();
+  }
+
+  // The numbers at the top of the page. A streak is days in a row with a prompt; a day that
+  // has no prompt yet does not break it until the day is over.
+  function totals(records, now) {
+    const folders = new Set();
+    const days = new Set();
+    let words = 0;
+    records.forEach(function (rec) {
+      if (rec.cwd) folders.add(rec.cwd.toLowerCase());
+      days.add(dayStart(rec.time));
+      words += rec.words;
+    });
+    const today = (now || new Date()).getTime();
+    let back = days.has(dayStart(today)) ? 0 : 1;
+    let streak = 0;
+    while (days.has(dayStart(today, back++))) streak++;
+    return { prompts: records.length, words: words, folders: folders.size, streak: streak };
+  }
+
+  // A colour number for each folder. A folder keeps the colour it has (kept), so nothing changes
+  // colour under your eyes. New ones take the least used colour, busiest first.
+  function folderColours(records, size, kept) {
+    const counts = new Map();
+    records.forEach(function (rec) {
+      const key = (rec.cwd || '').toLowerCase();
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    const colours = new Map(kept || []);
+    const used = new Array(size).fill(0);
+    colours.forEach(function (n) { used[n]++; });
+    Array.from(counts.keys()).sort(function (a, b) {
+      return counts.get(b) - counts.get(a) || (a < b ? -1 : 1);
+    }).forEach(function (key) {
+      if (colours.has(key)) return;
+      const n = used.indexOf(Math.min.apply(null, used));
+      colours.set(key, n);
+      used[n]++;
+    });
+    return colours;
+  }
+
+  // Where each prompt sits in the sky: left to right is the date, top to bottom the local time
+  // of day. A young log still spans two weeks, so its first prompts are not stretched apart.
+  function sky(records, width, height, pad, now) {
+    let from = (now || new Date()).getTime();
+    let to = from;
+    records.forEach(function (rec) {
+      if (!rec.time) return;
+      from = Math.min(from, rec.time);
+      to = Math.max(to, rec.time);
+    });
+    from = Math.min(dayStart(from), dayStart(to, 13));
+    const x = function (time) { return pad + (time - from) / (to - from || 1) * (width - 2 * pad); };
+    const points = records.filter(function (rec) { return rec.time; }).map(function (rec) {
+      const d = new Date(rec.time);
+      const minutes = d.getHours() * 60 + d.getMinutes();
+      return { rec: rec, x: x(rec.time), y: pad + minutes / 1440 * (height - 2 * pad),
+               r: 1.4 + Math.min(3, Math.log10(1 + rec.prompt.length)) * 0.8 };
+    });
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map(function (at) {
+      const time = from + at * (to - from);
+      return { time: time, x: x(time) };
+    });
+    return { points: points, ticks: ticks };
   }
 
   function filter(records, f, now) {
@@ -145,7 +216,8 @@
   }
 
   const api = { parseQuery: parseQuery, inFolder: inFolder, range: range, prepare: prepare, filter: filter,
-                tilde: tilde, folderOptions: folderOptions, summary: summary, pieces: pieces, snippet: snippet };
+                tilde: tilde, folderOptions: folderOptions, summary: summary, pieces: pieces, snippet: snippet,
+                totals: totals, folderColours: folderColours, sky: sky };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

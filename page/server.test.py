@@ -101,7 +101,7 @@ class ServerRules(unittest.TestCase):
         return [r["id"] for r in self.data_with(**{"X-Prompts-Key": self.key})[1]["records"]]
 
     def test_page_files_need_no_key_and_hold_nothing_private(self):
-        for path in ("/", "/app.js", "/logic.js", "/helper.js", "/style.css", "/?q=x"):
+        for path in ("/", "/app.js", "/logic.js", "/helper.js", "/art.js", "/style.css", "/?q=x"):
             status, text = self.ask("GET", path)
             self.assertEqual(status, 200, path)
             self.assertNotIn(self.key, text)

@@ -8,15 +8,53 @@
 </head>
 <body>
 
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
 <header class="top">
-  <h1>My prompts</h1>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b7cff"/><stop offset="0.55" stop-color="#e667b0"/><stop offset="1" stop-color="#ffb454"/>
+      </linearGradient></defs>
+      <rect width="40" height="40" rx="12" fill="url(#glow)"/>
+      <path fill="#fff" d="M19 7c1.4 8 3 9.600 11 11-8 1.400-9.600 3-11 11-1.400-8-3-9.600-11-11 8-1.400 9.600-3 11-11z"/>
+      <circle fill="#fff" cx="30" cy="30" r="2.200"/>
+    </svg>
+    <div>
+      <h1>My prompts</h1>
+      <p class="tagline">Every idea you asked, still shining.</p>
+    </div>
+  </div>
+  <dl class="stats">
+    <div><dt>prompts saved</dt><dd id="stat-prompts">0</dd></div>
+    <div><dt>words written</dt><dd id="stat-words">0</dd></div>
+    <div><dt>folders</dt><dd id="stat-folders">0</dd></div>
+    <div><dt>day streak</dt><dd id="stat-streak">0</dd></div>
+  </dl>
   <p id="health" class="health" role="status"></p>
 </header>
+
+<section id="sky" class="sky" aria-labelledby="sky-title">
+  <div class="sky-head">
+    <h2 id="sky-title">Your prompt sky</h2>
+    <div id="legend" class="legend" role="group" aria-label="Busiest folders"></div>
+    <button type="button" id="sky-toggle" class="link" aria-controls="stage">Hide sky</button>
+  </div>
+  <div id="stage" class="stage">
+    <canvas id="stars" role="img" aria-label="Your prompts as points of light, by date and time of day. The list below holds the same prompts."></canvas>
+    <div id="ring" class="ring" hidden></div>
+    <div id="tip" class="tip" hidden><strong></strong><small></small><span></span></div>
+  </div>
+</section>
 
 <form id="filters" class="filters" autocomplete="off">
   <label class="field search">
     <span>Search</span>
-    <input id="q" type="search" placeholder='Words in any order, or "an exact phrase"' autofocus>
+    <span class="box">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"/></svg>
+      <input id="q" type="search" placeholder='Words in any order, or "an exact phrase"' autofocus>
+      <kbd aria-hidden="true">/</kbd>
+    </span>
   </label>
   <label class="field">
     <span>Folder</span>
@@ -42,7 +80,7 @@
   <label class="field">
     <span>Show</span>
     <select id="kind">
-      <option value="">Prompts and slash commands</option>
+      <option value="">Prompts and commands</option>
       <option value="prompts">Prompts only</option>
       <option value="commands">Slash commands only</option>
     </select>
@@ -61,6 +99,7 @@
   <summary>How this page works</summary>
   <ul>
     <li>Every prompt you type in Claude Code is saved by itself. Passwords and keys are masked before saving.</li>
+    <li>The sky shows each prompt as a point of light: left to right is the date, top to bottom is the time of day, the colour is the folder. Lines join the prompts of one session. Point at a light to preview it, click to read it.</li>
     <li>Each folder also keeps its own readable copy, a file named user_prompt.md.</li>
     <li>Picking a folder shows that folder and every folder inside it. Untick "Include folders inside it" to see only what you typed in that one folder.</li>
     <li>Search looks at the words of the prompt, not at folder names. Use the Folder list for folders.</li>
@@ -75,6 +114,7 @@
 
 <script src="/logic.js"></script>
 <script src="/helper.js"></script>
+<script src="/art.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
